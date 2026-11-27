@@ -1,0 +1,34 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Android build
+android/.gradle/
+android/app/build/
+android/local.properties
+
+# IDE
+.idea/
+.vscode/
+
+# Secrets and keys
+*.jks
+*.keystore
+key.properties
+.env
+.env.*
+
+# Local database and backups
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+backups/
+
+# System files
+.DS_Store
+Thumbs.db
