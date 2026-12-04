@@ -26,6 +26,7 @@ const DEBT_TYPES = ["دين إيجار سابق", "دين كهرباء", "دين
 
 export function DebtsView({ state, setState, addPayment }: Props) {
   const [open, setOpen] = useState(false);
+  const [editId, setEditId] = useState<string | null>(null);
   const [person, setPerson] = useState("");
   const [personPhone, setPersonPhone] = useState("");
   const [unitLabel, setUnitLabel] = useState("—");
@@ -46,13 +47,13 @@ export function DebtsView({ state, setState, addPayment }: Props) {
       ...s,
       debts: [
         {
-          id: crypto.randomUUID(),
+          id: editId ?? crypto.randomUUID(),
           personName: person,
           phone: personPhone.trim(),
           unitLabel,
           debtType,
           originalAmount: amount,
-          paidAmount: 0,
+          paidAmount: editId ? (s.debts.find((d) => d.id === editId)?.paidAmount ?? 0) : 0,
           dueDate,
           description,
           status: "مفتوح",
@@ -60,7 +61,7 @@ export function DebtsView({ state, setState, addPayment }: Props) {
         ...s.debts,
       ],
     }));
-    toast.success("تم تسجيل الدين");
+    toast.success(editId ? "تم تعديل الدين" : "تم تسجيل الدين");\n    setEditId(null);
     setOpen(false);
     setPerson("");
     setPersonPhone("");
@@ -125,7 +126,7 @@ export function DebtsView({ state, setState, addPayment }: Props) {
       {open && (
         <Card className="rounded-2xl border-teal-200 bg-teal-50/40 shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between pb-3">
-            <CardTitle className="text-lg">دين جديد</CardTitle>
+            <CardTitle className="text-lg">{editId ? "تعديل الدين" : "دين جديد"}</CardTitle>
             <Button variant="ghost" size="icon" onClick={() => setOpen(false)}>
               <X className="h-4 w-4" />
             </Button>
@@ -242,7 +243,7 @@ export function DebtsView({ state, setState, addPayment }: Props) {
                   {sms && <a href={sms} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-sky-50 px-3 text-xs font-bold text-sky-700"><MessageSquareText className="h-4 w-4"/> SMS</a>}
                 </div> : null;
               })()}
-              <Button size="sm" variant="outline" className="w-full text-rose-700" onClick={() => { if(window.confirm("حذف سجل الدين؟")) setState(s=>({...s,debts:s.debts.filter(x=>x.id!==d.id)})); }}>حذف الدين</Button>
+              <div className="flex gap-2"><Button size="sm" variant="outline" className="flex-1" disabled={d.paidAmount>0} onClick={() => { setEditId(d.id); setPerson(d.personName); setPersonPhone(d.phone??""); setUnitLabel(d.unitLabel); setDebtType(d.debtType); setAmount(d.originalAmount); setDueDate(d.dueDate); setDescription(d.description); setOpen(true); }}>تعديل</Button><Button size="sm" variant="outline" className="flex-1 text-rose-700" disabled={d.paidAmount>0} onClick={() => { if(window.confirm("حذف سجل الدين؟")) setState(s=>({...s,debts:s.debts.filter(x=>x.id!==d.id)})); }}>حذف</Button></div>
               {payId === d.id ? (
                 <div className="flex items-end gap-2">
                   <div className="flex-1 space-y-1">
