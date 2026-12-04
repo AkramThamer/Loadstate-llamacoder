@@ -13,7 +13,8 @@ import {
 } from "@/components/ui/select";
 import { fmt, rentStatus, type AppState, type Payment } from "@/types";
 import { toast } from "sonner";
-import { Plus, Coins, Wand2 } from "lucide-react";
+import { Plus, Coins, Wand2, MessageCircle, MessageSquareText } from "lucide-react";
+import { whatsappUrl, smsUrl } from "@/lib/messaging";
 
 interface Props {
   state: AppState;
@@ -24,6 +25,18 @@ interface Props {
 function currentMonth() {
   const n = new Date();
   return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function TenantMessageActions({ phone, message }: { phone: string; message: string }) {
+  const whatsapp = whatsappUrl(phone, message);
+  const sms = smsUrl(phone, message);
+  if (!whatsapp && !sms) return null;
+  return (
+    <div className="flex items-center gap-2">
+      {whatsapp && <a href={whatsapp} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-50 px-3 text-xs font-bold text-emerald-700 hover:bg-emerald-100"><MessageCircle className="h-4 w-4" /> واتساب</a>}
+      {sms && <a href={sms} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-sky-50 px-3 text-xs font-bold text-sky-700 hover:bg-sky-100"><MessageSquareText className="h-4 w-4" /> SMS</a>}
+    </div>
+  );
 }
 
 export function RentView({ state, setState, addPayment }: Props) {
@@ -231,6 +244,10 @@ export function RentView({ state, setState, addPayment }: Props) {
                 </p>
                 <p className="text-xs text-muted-foreground">تاريخ الاستحقاق: {r.dueDate}</p>
               </div>
+              <TenantMessageActions
+                phone={state.units.find((unit) => unit.id === r.unitId)?.tenantPhone ?? ""}
+                message={`تذكير من إدارة عمارتنا: استحقاق إيجار ${r.unitLabel} لشهر ${r.rentMonth}. المبلغ: ${fmt(r.amount)}، المحصل: ${fmt(r.paidAmount)}، المتبقي: ${fmt(r.amount-r.paidAmount)}. تاريخ الاستحقاق: ${r.dueDate}.`}
+              />
               <div className="flex items-center gap-6 text-sm">
                 <div>
                   <p className="text-xs text-muted-foreground">المستحق</p>
