@@ -10,11 +10,16 @@ import { RentView } from "@/components/RentView";
 import { UtilitiesView } from "@/components/UtilitiesView";
 import { DebtsView } from "@/components/DebtsView";
 import { PaymentsLog } from "@/components/PaymentsLog";
+import { SettingsView } from "@/components/SettingsView";
+import { ReportsView } from "@/components/ReportsView";
 import type { AppState, Payment } from "@/types";
 
 
 function MainApp({ state, setState, lock, backup }: { state: AppState; setState: Dispatch<SetStateAction<AppState>>; lock: () => void; backup: () => Promise<void> }) {
   const [tab, setTab] = useState("dashboard");
+  const [history, setHistory] = useState<string[]>([]);
+  const navigate = (next: string) => { if (next === tab) return; setHistory((items) => [...items, tab]); setTab(next); };
+  const goBack = () => { const previous = history[history.length - 1]; if (!previous) { setTab("dashboard"); return; } setHistory((items) => items.slice(0, -1)); setTab(previous); };
 
   const addPayment = (p: Omit<Payment, "id">) => {
     setState((s) => ({
@@ -66,13 +71,13 @@ function MainApp({ state, setState, lock, backup }: { state: AppState; setState:
   return (
     <div dir="rtl" className="min-h-screen bg-slate-100 text-slate-900">
       <header className="bg-gradient-to-l from-teal-800 via-teal-700 to-emerald-600 text-white shadow-lg">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
           <div className="flex items-center gap-3">
             <div className="grid h-11 w-11 place-items-center rounded-2xl bg-white/15 ring-1 ring-white/25">
               <Building2 className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="font-serif text-2xl font-bold leading-tight">عمارتنا</h1>
+              <h1 className="text-2xl font-black leading-tight">عمارتنا</h1>
               <p className="text-xs text-teal-100">إدارة العمارة السكنية — يعمل بدون إنترنت</p>
             </div>
           </div>
@@ -87,9 +92,10 @@ function MainApp({ state, setState, lock, backup }: { state: AppState; setState:
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-        <Tabs value={tab} onValueChange={setTab} className="w-full">
-          <TabsList className="mb-6 flex w-full flex-wrap justify-start gap-1 rounded-2xl bg-white p-1.5 shadow-sm">
+      <main className="mx-auto max-w-6xl px-3 py-4 sm:px-6 sm:py-6">
+        <div className="mb-3 flex items-center justify-between"><button onClick={goBack} className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-teal-800 shadow-sm">← رجوع</button><span className="text-xs text-slate-500">التنقل بين أقسام عمارتنا</span></div>
+        <Tabs value={tab} onValueChange={navigate} className="w-full">
+          <TabsList className="mb-5 flex h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto rounded-2xl bg-white p-1.5 shadow-sm">
             <TabsTrigger value="dashboard" className="gap-2 rounded-xl data-[state=active]:bg-teal-600 data-[state=active]:text-white">
               <LayoutDashboard className="h-4 w-4" /> لوحة التحكم
             </TabsTrigger>
