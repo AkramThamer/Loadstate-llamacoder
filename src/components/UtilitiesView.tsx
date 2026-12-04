@@ -35,9 +35,13 @@ export function UtilitiesView({ state, setState, addPayment }: Props) {
   const [amount, setAmount] = useState(0);
   const [dueDate, setDueDate] = useState(`${currentMonth()}-20`);
   const [notes, setNotes] = useState("");
+  const [previousReading, setPreviousReading] = useState(0);
+  const [currentReading, setCurrentReading] = useState(0);
+  const [ratePerUnit, setRatePerUnit] = useState(0);
+  const [editId, setEditId] = useState<string | null>(null);
 
   const save = () => {
-    if (amount <= 0) {
+    if (amount <= 0 || !Number.isFinite(amount)) {
       toast.error("أدخل قيمة الفاتورة");
       return;
     }
@@ -60,7 +64,7 @@ export function UtilitiesView({ state, setState, addPayment }: Props) {
         ...s.bills,
       ],
     }));
-    toast.success("تمت إضافة الفاتورة");
+    toast.success(editId ? "تم تعديل الفاتورة" : "تمت إضافة الفاتورة");
     setOpen(false);
     setAmount(0);
     setNotes("");
@@ -109,7 +113,7 @@ export function UtilitiesView({ state, setState, addPayment }: Props) {
       {open && (
         <Card className="rounded-2xl border-teal-200 bg-teal-50/40 shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between pb-3">
-            <CardTitle className="text-lg">فاتورة جديدة</CardTitle>
+            <CardTitle className="text-lg">{editId ? "تعديل الفاتورة" : "فاتورة جديدة"}</CardTitle>
             <Button variant="ghost" size="icon" onClick={() => setOpen(false)}>
               <X className="h-4 w-4" />
             </Button>
@@ -152,7 +156,7 @@ export function UtilitiesView({ state, setState, addPayment }: Props) {
               <Input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
             </div>
             <div className="space-y-2">
-              <Label>قيمة الفاتورة</Label>
+              <Label>القراءة السابقة</Label>\n              <Input type="number" min="0" value={previousReading || ""} onChange={(e) => setPreviousReading(Number(e.target.value))} />\n            </div>\n            <div className="space-y-2">\n              <Label>القراءة الحالية</Label>\n              <Input type="number" min="0" value={currentReading || ""} onChange={(e) => setCurrentReading(Number(e.target.value))} />\n            </div>\n            <div className="space-y-2">\n              <Label>معدل/سعر الوحدة</Label>\n              <Input type="number" min="0" value={ratePerUnit || ""} onChange={(e) => setRatePerUnit(Number(e.target.value))} />\n            </div>\n            <div className="space-y-2">\n              <Label>الاستهلاك: {Math.max(0,currentReading-previousReading)}</Label>\n            </div>\n            <div className="space-y-2">\n              <Label>قيمة الفاتورة
               <Input type="number" value={amount || ""} onChange={(e) => setAmount(Number(e.target.value))} />
             </div>
             <div className="space-y-2">
