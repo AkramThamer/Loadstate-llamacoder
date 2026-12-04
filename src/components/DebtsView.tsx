@@ -234,7 +234,7 @@ export function DebtsView({ state, setState, addPayment }: Props) {
                 </div>
               </div>
               {d.originalAmount - d.paidAmount > 0 && (() => {
-                const message = (state.settings?.messageTemplates?.debt ?? "تذكير دين باسم {name}: المبلغ {amount}، المسدد {paid}، المتبقي {remaining}، الاستحقاق {dueDate}.").replaceAll("{name}",d.personName).replaceAll("{amount}",fmt(d.originalAmount)).replaceAll("{paid}",fmt(d.paidAmount)).replaceAll("{remaining}",fmt(d.originalAmount-d.paidAmount)).replaceAll("{dueDate}",d.dueDate);
+                const message = (state.settings?.messageTemplates?.debt ?? "تذكير دين باسم {name}: المبلغ {amount}، المسدد {paid}، المتبقي {remaining}، الاستحقاق {dueDate}.").replace(/\{name\}/g,d.personName).replace(/\{amount\}/g,fmt(d.originalAmount)).replace(/\{paid\}/g,fmt(d.paidAmount)).replace(/\{remaining\}/g,fmt(d.originalAmount-d.paidAmount)).replace(/\{dueDate\}/g,d.dueDate);
                 const wa = whatsappUrl(d.phone ?? "", message);
                 const sms = smsUrl(d.phone ?? "", message);
                 return (wa || sms) ? <div className="flex gap-2">
