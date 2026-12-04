@@ -16,3 +16,5 @@
 
 
 Build verification: GitHub Actions workflow is configured on this branch; review the latest run before merging.
+
+CI trigger after adding the workflow to the default branch.
