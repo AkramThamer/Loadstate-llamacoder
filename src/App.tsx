@@ -105,6 +105,7 @@ function MainApp({ state, setState, lock, backup, backupToDrive }: { state: AppS
       <Toaster position="top-center" richColors />
     </div>
   );
+}
 
 export default function App() {
   return <AuthGate>{(props) => <MainApp {...props} />}</AuthGate>;
