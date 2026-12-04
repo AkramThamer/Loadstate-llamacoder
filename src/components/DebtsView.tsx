@@ -58,10 +58,11 @@ export function DebtsView({ state, setState, addPayment }: Props) {
           description,
           status: "مفتوح",
         },
-        ...s.debts,
+        ...s.debts.filter((d) => d.id !== editId),
       ],
     }));
-    toast.success(editId ? "تم تعديل الدين" : "تم تسجيل الدين");\n    setEditId(null);
+    toast.success(editId ? "تم تعديل الدين" : "تم تسجيل الدين");
+    setEditId(null);
     setOpen(false);
     setPerson("");
     setPersonPhone("");
