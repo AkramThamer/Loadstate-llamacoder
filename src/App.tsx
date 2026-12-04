@@ -13,7 +13,7 @@ import { PaymentsLog } from "@/components/PaymentsLog";
 import type { AppState, Payment } from "@/types";
 
 
-function MainApp({ state, setState, lock }: { state: AppState; setState: Dispatch<SetStateAction<AppState>>; lock: () => void }) {
+function MainApp({ state, setState, lock, backup }: { state: AppState; setState: Dispatch<SetStateAction<AppState>>; lock: () => void; backup: () => Promise<void> }) {
   const [tab, setTab] = useState("dashboard");
 
   const addPayment = (p: Omit<Payment, "id">) => {

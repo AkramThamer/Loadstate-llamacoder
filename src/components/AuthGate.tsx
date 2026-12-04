@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode, type Dispatch, type SetStateAction, type ChangeEvent, useRef } from "react";
 import { Building2, Eye, EyeOff, Fingerprint, KeyRound, LockKeyhole, ShieldCheck } from "lucide-react";
 import type { AppState } from "@/types";
 
@@ -92,7 +92,7 @@ export function AuthGate({ children }: { children: (props: RenderProps) => React
   const [unlocked, setUnlocked] = useState<AppState | null>(null);
   const [key, setKey] = useState<CryptoKey | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState("");\n  const backupInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!unlocked || !key) return;
@@ -107,6 +107,56 @@ export function AuthGate({ children }: { children: (props: RenderProps) => React
     });
     return () => { cancelled = true; };
   }, [unlocked, key]);
+
+  const backup = async () => {
+    if (!unlocked || !key) return;
+    const current = readVault();
+    if (!current) throw new Error("الخزنة غير متاحة");
+    const encrypted = await encryptState(unlocked, key);
+    const payload = {
+      format: "omartna-encrypted-backup",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      vault: { ...current, ...encrypted },
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `omartna-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const restoreBackup = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setBusy(true);
+    setError("");
+    try {
+      const payload = JSON.parse(await file.text()) as {
+        format: string;
+        version: number;
+        vault: VaultRecord;
+      };
+      if (payload.format !== "omartna-encrypted-backup" || payload.version !== 1 || !payload.vault) {
+        throw new Error("صيغة النسخة الاحتياطية غير مدعومة");
+      }
+      if (!username.trim() || payload.vault.username.toLowerCase() !== username.trim().toLowerCase()) {
+        throw new Error("اسم المستخدم لا يطابق النسخة الاحتياطية");
+      }
+      const restored = await decryptState(payload.vault, password);
+      localStorage.setItem(VAULT_KEY, JSON.stringify(payload.vault));
+      setVault(payload.vault);
+      setKey(restored.key);
+      setUnlocked(restored.state);
+    } catch {
+      setError("تعذرت استعادة النسخة. تحقق من الملف واسم المستخدم وكلمة المرور.");
+    } finally {
+      setBusy(false);
+      event.target.value = "";
+    }
+  };
 
   const lock = () => {
     setUnlocked(null);
@@ -172,7 +222,7 @@ export function AuthGate({ children }: { children: (props: RenderProps) => React
     });
   };
 
-  if (unlocked && key) return <>{children({ state: unlocked, setState: updateState, lock })}</>;
+  if (unlocked && key) return <>{children({ state: unlocked, setState: updateState, lock, backup })}</>;
 
   return (
     <main dir="rtl" className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 px-4 py-10">
@@ -191,6 +241,7 @@ export function AuthGate({ children }: { children: (props: RenderProps) => React
         </div>
 
         <form onSubmit={submit} className="space-y-5 px-7 py-7">
+          <input ref={backupInput} type="file" accept="application/json,.json" className="hidden" onChange={restoreBackup} />
           <div>
             <h2 className="text-xl font-extrabold text-slate-900">{mode === "setup" ? "إنشاء حساب المالك" : "مرحباً بعودتك"}</h2>
             <p className="mt-1 text-sm leading-6 text-slate-500">
@@ -229,6 +280,8 @@ export function AuthGate({ children }: { children: (props: RenderProps) => React
           <button type="submit" disabled={busy} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 font-bold text-white shadow-lg shadow-teal-700/20 transition hover:bg-teal-800 disabled:cursor-wait disabled:opacity-60">
             <LockKeyhole className="h-5 w-5" /> {busy ? "جارٍ التحقق..." : mode === "setup" ? "إنشاء الحساب وتأمين البيانات" : "تسجيل الدخول"}
           </button>
+
+          <button type="button" onClick={() => backupInput.current?.click()} disabled={busy || !password || !username.trim()} className="h-11 w-full rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40">استعادة نسخة احتياطية مشفرة</button>
 
           <div className="rounded-xl bg-slate-50 p-3 text-xs leading-6 text-slate-500">
             <strong className="text-slate-700">تنبيه أمني:</strong> تُشفّر سجلات التطبيق بخوارزمية AES-256-GCM، ويُشتق مفتاحها من كلمة المرور. لا يمكن استعادة البيانات إذا نسيت كلمة المرور أو حذفت بيانات التطبيق دون نسخة احتياطية.
