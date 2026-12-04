@@ -3,7 +3,7 @@ import { AuthGate } from "@/components/AuthGate";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Building2, LayoutDashboard, Wallet, Receipt, HandCoins, ScrollText, Settings, ChevronRight } from "lucide-react";
+import { Building2, LayoutDashboard, Wallet, Receipt, HandCoins, ScrollText, Settings, ChevronRight, MoreHorizontal } from "lucide-react";
 import { Dashboard } from "@/components/Dashboard";
 import { UnitsView } from "@/components/UnitsView";
 import { RentView } from "@/components/RentView";
@@ -17,8 +17,8 @@ import type { AppState, Payment } from "@/types";
 
 function MainApp({ state, setState, lock, backup, backupToDrive }: { state: AppState; setState: Dispatch<SetStateAction<AppState>>; lock: () => void; backup: () => Promise<void>; backupToDrive: (clientId: string) => Promise<void> }) {
   const [tab, setTab] = useState("dashboard");
-  const [history, setHistory] = useState<string[]>([]);
-  const navigate = (next: string) => { if (next === tab) return; setHistory((items) => [...items, tab]); setTab(next); };
+  const [history, setHistory] = useState<string[]>([]);\n  const [moreOpen, setMoreOpen] = useState(false);
+  const navigate = (next: string) => { if (next === tab) { setMoreOpen(false); return; } setHistory((items) => [...items, tab]); setTab(next); setMoreOpen(false); };
   const goBack = () => { const previous = history[history.length - 1]; if (!previous) { setTab("dashboard"); return; } setHistory((items) => items.slice(0, -1)); setTab(previous); };
 
   const addPayment = (p: Omit<Payment, "id">) => {
@@ -101,7 +101,7 @@ function MainApp({ state, setState, lock, backup, backupToDrive }: { state: AppS
           {tab==="settings"&&<SettingsView state={state} setState={setState} backupToDrive={backupToDrive}/>}
         </section>
       </main>
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-1 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 shadow-[0_-8px_30px_rgba(15,23,42,0.08)] backdrop-blur md:hidden"><div className="mx-auto grid max-w-xl grid-cols-5 gap-1">{navItems.filter(item=>["dashboard","units","rent","utilities","debts"].includes(item.id)).map(({id,label,icon:Icon})=><button key={id} onClick={()=>navigate(id)} className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-bold transition-colors ${tab===id?"text-teal-800":"text-slate-400"}`}><span className={`grid h-7 w-10 place-items-center rounded-xl ${tab===id?"bg-teal-50":"bg-transparent"}`}><Icon className="h-5 w-5"/></span>{label}</button>)}</div></nav>
+      <div className="fixed inset-x-0 bottom-0 z-40 md:hidden"><div className={`absolute inset-x-3 bottom-[calc(100%+8px)] mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-3 shadow-xl transition-all ${moreOpen?"visible translate-y-0 opacity-100":"invisible translate-y-2 opacity-0"}`}><div className="grid grid-cols-2 gap-2">{navItems.filter(item=>["debts","log","reports","settings"].includes(item.id)).map(({id,label,icon:Icon})=><button key={id} onClick={()=>navigate(id)} className={`flex items-center gap-2 rounded-xl p-3 text-sm font-bold ${tab===id?"bg-teal-50 text-teal-800":"bg-slate-50 text-slate-600"}`}><Icon className="h-4 w-4"/>{label}</button>)}</div></div><nav className="border-t border-slate-200 bg-white/95 px-1 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 shadow-[0_-8px_30px_rgba(15,23,42,0.08)] backdrop-blur"><div className="mx-auto grid max-w-xl grid-cols-5 gap-1">{navItems.filter(item=>["dashboard","units","rent","utilities"].includes(item.id)).map(({id,label,icon:Icon})=><button key={id} onClick={()=>navigate(id)} className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-bold transition-colors ${tab===id?"text-teal-800":"text-slate-400"}`}><span className={`grid h-7 w-10 place-items-center rounded-xl ${tab===id?"bg-teal-50":"bg-transparent"}`}><Icon className="h-5 w-5"/></span>{label}</button>)}<button onClick={()=>setMoreOpen(v=>!v)} className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-bold ${moreOpen||["debts","log","reports","settings"].includes(tab)?"text-teal-800":"text-slate-400"}`}><span className={`grid h-7 w-10 place-items-center rounded-xl ${moreOpen||["debts","log","reports","settings"].includes(tab)?"bg-teal-50":"bg-transparent"}`}><MoreHorizontal className="h-5 w-5"/></span>المزيد</button></div></nav></div>
       <Toaster position="top-center" richColors />
     </div>
   );
