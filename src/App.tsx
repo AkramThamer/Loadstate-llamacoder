@@ -1,8 +1,6 @@
 import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import { AuthGate } from "@/components/AuthGate";
 import { Toaster } from "@/components/ui/sonner";
-import { toast } from "sonner";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Building2, LayoutDashboard, Wallet, Receipt, HandCoins, ScrollText, Settings, ChevronRight, MoreHorizontal } from "lucide-react";
 import { Dashboard } from "@/components/Dashboard";
 import { UnitsView } from "@/components/UnitsView";
