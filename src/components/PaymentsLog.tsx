@@ -42,7 +42,7 @@ export function PaymentsLog({ state }: Props) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="font-serif text-2xl font-bold">سجل المدفوعات</h2>
+          <h2 className="text-2xl font-black tracking-tight text-slate-900">سجل المدفوعات</h2>
           <p className="text-sm text-muted-foreground">جميع العمليات المالية في مكان واحد</p>
         </div>
         <div className="rounded-xl bg-teal-50 px-4 py-2 text-center">
@@ -51,7 +51,7 @@ export function PaymentsLog({ state }: Props) {
         </div>
       </div>
 
-      <Card className="rounded-2xl border-slate-200 shadow-sm">
+      <Card className="rounded-3xl border-0 shadow-sm">
         <CardContent className="grid gap-4 p-5 sm:grid-cols-2">
           <div className="space-y-2">
             <Label>بحث</Label>
@@ -78,7 +78,7 @@ export function PaymentsLog({ state }: Props) {
         </CardContent>
       </Card>
 
-      <Card className="rounded-2xl border-slate-200 shadow-sm">
+      <Card className="rounded-3xl border-0 shadow-sm">
         <CardHeader className="pb-3">
           <CardTitle className="text-lg">العمليات ({filtered.length})</CardTitle>
         </CardHeader>
@@ -91,7 +91,7 @@ export function PaymentsLog({ state }: Props) {
           {filtered.map((p) => (
             <div
               key={p.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm"
             >
               <div className="flex items-center gap-3">
                 <Badge variant="outline" className="border-teal-300 text-teal-700">
