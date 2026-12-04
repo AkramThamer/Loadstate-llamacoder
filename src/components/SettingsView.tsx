@@ -1,0 +1,37 @@
+import { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import type { AppState } from "@/types";
+import { toast } from "sonner";
+
+type Props = { state: AppState; setState: React.Dispatch<React.SetStateAction<AppState>> };
+const defaults = {
+  rent: "مرحباً {name}، نذكركم بسداد إيجار {unit} عن شهر {month}. المبلغ {amount}، المدفوع {paid}، المتبقي {remaining}. موعد السداد {dueDate}.",
+  bill: "مرحباً {name}، فاتورة {type} لشهر {month} على {unit}. الإجمالي {amount}، المدفوع {paid}، المتبقي {remaining}. الاستحقاق {dueDate}.",
+  payment: "تم استلام مبلغ {amount} من {name} مقابل {purpose} بتاريخ {date}. شكراً لكم.",
+  debt: "مرحباً {name}، نذكركم بالدين المستحق. الأصل {amount}، المسدد {paid}، المتبقي {remaining}، تاريخ الاستحقاق {dueDate}.",
+};
+export function SettingsView({state,setState}:Props) {
+ const current={...defaults,...state.settings?.messageTemplates};
+ const [templates,setTemplates]=useState(current);
+ const [enabled,setEnabled]=useState(state.settings?.debtReminderEnabled ?? false);
+ const [days,setDays]=useState(state.settings?.debtReminderDays ?? 3);
+ const [time,setTime]=useState(state.settings?.debtReminderTime ?? "09:00");
+ const save=()=>{setState(s=>({...s,settings:{...s.settings,messageTemplates:templates,debtReminderEnabled:enabled,debtReminderDays:days,debtReminderTime:time}}));toast.success("تم حفظ الإعدادات والقوالب");};
+ const fields=[["rent","رسالة الإيجارات"],["bill","رسالة الفواتير"],["payment","رسالة تأكيد السداد"],["debt","رسالة المطالبة بالديون"]] as const;
+ return <div className="space-y-5">
+  <div><h2 className="text-2xl font-black">الإعدادات</h2><p className="text-sm text-slate-500">تخصيص الرسائل ومواعيد تذكير الديون</p></div>
+  <Card className="rounded-2xl"><CardHeader><CardTitle>قوالب الرسائل القابلة للتحرير</CardTitle></CardHeader><CardContent className="space-y-4">
+   <p className="text-xs leading-6 text-slate-500">يمكنك كتابة نص الرسالة كما تريد. المتغيرات المتاحة: {name}, {unit}, {month}, {amount}, {paid}, {remaining}, {dueDate}, {type}, {purpose}, {date}.</p>
+   {fields.map(([key,label])=><div key={key} className="space-y-2"><Label>{label}</Label><textarea className="min-h-24 w-full rounded-xl border border-slate-200 p-3 text-sm" value={templates[key]} onChange={e=>setTemplates(t=>({...t,[key]:e.target.value}))}/></div>)}
+  </CardContent></Card>
+  <Card className="rounded-2xl"><CardHeader><CardTitle>جدولة المطالبة بالديون</CardTitle></CardHeader><CardContent className="space-y-4">
+   <label className="flex items-center gap-3 text-sm font-semibold"><input type="checkbox" checked={enabled} onChange={e=>setEnabled(e.target.checked)}/> تفعيل تذكير الديون عند فتح التطبيق</label>
+   <div className="grid gap-3 sm:grid-cols-2"><div className="space-y-2"><Label>قبل الاستحقاق (أيام)</Label><Input type="number" min="0" max="60" value={days} onChange={e=>setDays(Math.max(0,Number(e.target.value)))}/></div><div className="space-y-2"><Label>وقت التذكير المفضل</Label><Input type="time" value={time} onChange={e=>setTime(e.target.value)}/></div></div>
+   <p className="rounded-xl bg-amber-50 p-3 text-xs leading-6 text-amber-800">ملاحظة: هذا يحفظ سياسة الجدولة داخل التطبيق ويتيح إظهار المطالبات عند تشغيله. الإرسال التلقائي في الخلفية حتى لو كان التطبيق مغلقاً يحتاج خدمة إشعارات/خلفية Android إضافية، ولم يتم تفعيلها بعد.</p>
+  </CardContent></Card>
+  <Button onClick={save} className="w-full bg-teal-700">حفظ جميع الإعدادات</Button>
+ </div>;
+}
