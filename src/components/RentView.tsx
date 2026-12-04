@@ -244,6 +244,22 @@ export function RentView({ state, setState, addPayment }: Props) {
                 </p>
                 <p className="text-xs text-muted-foreground">تاريخ الاستحقاق: {r.dueDate}</p>
               </div>
+              <div className="flex gap-2">
+                <Button size="sm" variant="outline" disabled={r.paidAmount>0} onClick={() => {
+                  const nextAmount = window.prompt("قيمة الإيجار الجديدة", String(r.amount));
+                  if (nextAmount === null) return;
+                  const amount = Number(nextAmount);
+                  if (!Number.isFinite(amount) || amount <= 0 || amount < r.paidAmount) { toast.error("قيمة الإيجار غير صحيحة أو أقل من المدفوع"); return; }
+                  const due = window.prompt("تاريخ الاستحقاق YYYY-MM-DD", r.dueDate);
+                  if (due === null) return;
+                  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(due)) { toast.error("صيغة التاريخ غير صحيحة"); return; }
+                  setState(s=>({...s,rents:s.rents.map(x=>x.id===r.id?{...x,amount,dueDate:due,status:rentStatus(amount,x.paidAmount)}:x)}));
+                  toast.success("تم تعديل استحقاق الإيجار");
+                }}>تعديل</Button>
+                <Button size="sm" variant="outline" disabled={r.paidAmount>0} className="text-rose-700" onClick={() => {
+                  if (window.confirm("حذف استحقاق الإيجار؟ لا يمكن حذف سجل سبق تحصيل جزء منه.")) setState(s=>({...s,rents:s.rents.filter(x=>x.id!==r.id)}));
+                }}>حذف</Button>
+              </div>
               <TenantMessageActions
                 phone={state.units.find((unit) => unit.id === r.unitId)?.tenantPhone ?? ""}
                 message={(state.settings?.messageTemplates?.rent ?? "تذكير إيجار {unit} لشهر {month}: المبلغ {amount}، المدفوع {paid}، المتبقي {remaining}، الاستحقاق {dueDate}.").replace(/\{name\}/g,r.tenantName).replace(/\{unit\}/g,r.unitLabel).replace(/\{month\}/g,r.rentMonth).replace(/\{amount\}/g,fmt(r.amount)).replace(/\{paid\}/g,fmt(r.paidAmount)).replace(/\{remaining\}/g,fmt(r.amount-r.paidAmount)).replace(/\{dueDate\}/g,r.dueDate)}
