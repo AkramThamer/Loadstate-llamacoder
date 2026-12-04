@@ -15,7 +15,8 @@ import type { AppState, Payment } from "@/types";
 
 function MainApp({ state, setState, lock, backup, backupToDrive }: { state: AppState; setState: Dispatch<SetStateAction<AppState>>; lock: () => void; backup: () => Promise<void>; backupToDrive: (clientId: string) => Promise<void> }) {
   const [tab, setTab] = useState("dashboard");
-  const [history, setHistory] = useState<string[]>([]);\n  const [moreOpen, setMoreOpen] = useState(false);
+  const [history, setHistory] = useState<string[]>([]);
+  const [moreOpen, setMoreOpen] = useState(false);
   const navigate = (next: string) => { if (next === tab) { setMoreOpen(false); return; } setHistory((items) => [...items, tab]); setTab(next); setMoreOpen(false); };
   const goBack = () => { const previous = history[history.length - 1]; if (!previous) { setTab("dashboard"); return; } setHistory((items) => items.slice(0, -1)); setTab(previous); };
 
