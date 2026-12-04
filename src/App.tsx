@@ -1,9 +1,8 @@
-import { useMemo, useState } from "react";
-import { AuthGate } from "@/components/AuthGate";
+import { useEffect, useMemo, useState } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Building2, LayoutDashboard, Wallet, Receipt, HandCoins, ScrollText, LogOut } from "lucide-react";
+import { Building2, LayoutDashboard, Wallet, Receipt, HandCoins, ScrollText } from "lucide-react";
 import { Dashboard } from "@/components/Dashboard";
 import { UnitsView } from "@/components/UnitsView";
 import { RentView } from "@/components/RentView";
@@ -11,8 +10,31 @@ import { UtilitiesView } from "@/components/UtilitiesView";
 import { DebtsView } from "@/components/DebtsView";
 import { PaymentsLog } from "@/components/PaymentsLog";
 import type { AppState, Payment } from "@/types";
-function MainApp({ state, setState, lock }: { state: AppState; setState: React.Dispatch<React.SetStateAction<AppState>>; lock: () => void }) {
+import { seedState } from "@/lib/seed";
+
+const STORAGE_KEY = "emartna.state.v1";
+
+function loadState(): AppState {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw) as AppState;
+  } catch {
+    /* ignore */
+  }
+  return seedState();
+}
+
+export default function App() {
+  const [state, setState] = useState<AppState>(() => loadState());
   const [tab, setTab] = useState("dashboard");
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      /* ignore */
+    }
+  }, [state]);
 
   const addPayment = (p: Omit<Payment, "id">) => {
     setState((s) => ({
@@ -134,13 +156,5 @@ function MainApp({ state, setState, lock }: { state: AppState; setState: React.D
       </main>
       <Toaster position="top-center" richColors />
     </div>
-  );
-}
-
-export default function App() {
-  return (
-    <AuthGate>
-      {({ state, setState, lock }) => <MainApp state={state} setState={setState} lock={lock} />}
-    </AuthGate>
   );
 }
