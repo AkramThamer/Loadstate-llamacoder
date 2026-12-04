@@ -13,3 +13,6 @@
 
 ## حالة الإصدار
 هذا الفرع مخصص لاستكمال التطوير والاختبارات. لا يُعد APK نهائياً قبل نجاح اختبار البناء واختبارات الاستخدام على جهاز Android فعلي.
+
+
+Build verification: GitHub Actions workflow is configured on this branch; review the latest run before merging.
