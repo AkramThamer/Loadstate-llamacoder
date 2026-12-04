@@ -46,6 +46,17 @@ export function UnitsView({ state, setState }: Props) {
       toast.error("رقم الشقة مطلوب");
       return;
     }
+    const duplicate = state.units.some((unit) =>
+      unit.unitNumber.trim().toLowerCase() === form.unitNumber.trim().toLowerCase() && unit.id !== editId
+    );
+    if (duplicate) {
+      toast.error("رقم الشقة مسجل مسبقاً");
+      return;
+    }
+    if (!Number.isFinite(form.monthlyRent) || form.monthlyRent < 0) {
+      toast.error("قيمة الإيجار غير صحيحة");
+      return;
+    }
     if (editId) {
       setState((s) => ({
         ...s,
