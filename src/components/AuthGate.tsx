@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode, type Dispatch, type SetStateAction } from "react";
 import { Building2, Eye, EyeOff, Fingerprint, KeyRound, LockKeyhole, ShieldCheck } from "lucide-react";
-import { seedState } from "@/lib/seed";
 import type { AppState } from "@/types";
 
 const VAULT_KEY = "omartna.secure.v1";
@@ -16,7 +15,7 @@ type VaultRecord = {
 
 type RenderProps = {
   state: AppState;
-  setState: React.Dispatch<React.SetStateAction<AppState>>;
+  setState: Dispatch<SetStateAction<AppState>>;
   lock: () => void;
 };
 
@@ -138,7 +137,7 @@ export function AuthGate({ children }: { children: (props: RenderProps) => React
       if (mode === "setup") {
         const salt = crypto.getRandomValues(new Uint8Array(16));
         const derived = await deriveKey(password, salt);
-        const initialState = seedState();
+        const initialState: AppState = { units: [], rents: [], bills: [], debts: [], payments: [] };
         const encrypted = await encryptState(initialState, derived);
         const nextVault: VaultRecord = {
           version: 1,
