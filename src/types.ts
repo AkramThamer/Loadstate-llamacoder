@@ -57,6 +57,7 @@ export interface AppSettings {
   debtReminderEnabled?: boolean;
   debtReminderDays?: number;
   debtReminderTime?: string;
+  googleDriveClientId?: string;
 }
 
 export interface Debt {
