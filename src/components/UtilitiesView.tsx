@@ -4,229 +4,45 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { billStatus, fmt, type AppState, type Payment, type UtilityType } from "@/types";
 import { toast } from "sonner";
-import { Plus, X, Zap, Droplets, MessageCircle, MessageSquareText } from "lucide-react";
+import { Plus, Zap, Droplets, MessageCircle, MessageSquareText } from "lucide-react";
 import { whatsappUrl, smsUrl } from "@/lib/messaging";
-
-interface Props {
-  state: AppState;
-  setState: React.Dispatch<React.SetStateAction<AppState>>;
-  addPayment: (p: Omit<Payment, "id">) => void;
-}
-
-function currentMonth() {
-  const n = new Date();
-  return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}`;
-}
-
-export function UtilitiesView({ state, setState, addPayment }: Props) {
-  const [open, setOpen] = useState(false);
-  const [type, setType] = useState<UtilityType>("كهرباء");
-  const [unitId, setUnitId] = useState("shared");
-  const [month, setMonth] = useState(currentMonth());
-  const [amount, setAmount] = useState(0);
-  const [dueDate, setDueDate] = useState(`${currentMonth()}-20`);
-  const [notes, setNotes] = useState("");
-  const [previousReading, setPreviousReading] = useState(0);
-  const [currentReading, setCurrentReading] = useState(0);
-  const [ratePerUnit, setRatePerUnit] = useState(0);
-  const [editId, setEditId] = useState<string | null>(null);
-
-  const save = () => {
-    if (amount <= 0 || !Number.isFinite(amount)) {
-      toast.error("أدخل قيمة الفاتورة");
-      return;
-    }
-    const unit = state.units.find((u) => u.id === unitId);
-    setState((s) => ({
-      ...s,
-      bills: [
-        {
-          id: crypto.randomUUID(),
-          utilityType: type,
-          unitId: unit ? unit.id : null,
-          unitLabel: unit ? `شقة ${unit.unitNumber}` : "العمارة",
-          billingMonth: month,
-          dueDate,
-          totalAmount: amount,
-          paidAmount: 0,
-          status: "غير مدفوعة",
-          notes,
-        },
-        ...s.bills,
-      ],
-    }));
-    toast.success(editId ? "تم تعديل الفاتورة" : "تمت إضافة الفاتورة");
-    setOpen(false);
-    setAmount(0);
-    setNotes("");
-  };
-
-  const pay = (billId: string) => {
-    const bill = state.bills.find((b) => b.id === billId);
-    if (!bill) return;
-    const owed = bill.totalAmount - bill.paidAmount;
-    if (owed <= 0) {
-      toast.error("الفاتورة مدفوعة بالكامل");
-      return;
-    }
-    setState((s) => ({
-      ...s,
-      bills: s.bills.map((b) =>
-        b.id === billId
-          ? { ...b, paidAmount: b.totalAmount, status: billStatus(b.totalAmount, b.totalAmount) }
-          : b,
-      ),
-    }));
-    addPayment({
-      type: bill.utilityType === "كهرباء" ? "دفع كهرباء" : "دفع مياه",
-      amount: owed,
-      date: new Date().toISOString().slice(0, 10),
-      unitLabel: bill.unitLabel,
-      personName: "",
-      method: "نقدًا",
-      notes: `سداد فاتورة ${bill.utilityType} لشهر ${bill.billingMonth}`,
-    });
-    toast.success("تم تسجيل سداد الفاتورة");
-  };
-
-  return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="font-serif text-2xl font-bold">فواتير الكهرباء والمياه</h2>
-          <p className="text-sm text-muted-foreground">فواتير خاصة بالشقق أو مشتركة للعمارة</p>
-        </div>
-        <Button className="gap-2 bg-teal-600 hover:bg-teal-700" onClick={() => setOpen((v) => !v)}>
-          <Plus className="h-4 w-4" /> إضافة فاتورة
-        </Button>
-      </div>
-
-      {open && (
-        <Card className="rounded-2xl border-teal-200 bg-teal-50/40 shadow-sm">
-          <CardHeader className="flex flex-row items-center justify-between pb-3">
-            <CardTitle className="text-lg">{editId ? "تعديل الفاتورة" : "فاتورة جديدة"}</CardTitle>
-            <Button variant="ghost" size="icon" onClick={() => setOpen(false)}>
-              <X className="h-4 w-4" />
-            </Button>
-          </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-3">
-            <div className="space-y-2">
-              <Label>النوع</Label>
-              <Select value={type} onValueChange={(v) => setType(v as UtilityType)}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="كهرباء">كهرباء</SelectItem>
-                  <SelectItem value="مياه">مياه</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label>الجهة</Label>
-              <Select value={unitId} onValueChange={setUnitId}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="shared">العمارة (مشتركة)</SelectItem>
-                  {state.units.map((u) => (
-                    <SelectItem key={u.id} value={u.id}>
-                      شقة {u.unitNumber}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label>شهر الفاتورة</Label>
-              <Input type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
-            </div>
-            <div className="space-y-2">
-              <Label>تاريخ الاستحقاق</Label>
-              <Input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
-            </div>
-            <div className="space-y-2">
-              <Label>القراءة السابقة</Label>\n              <Input type="number" min="0" value={previousReading || ""} onChange={(e) => setPreviousReading(Number(e.target.value))} />\n            </div>\n            <div className="space-y-2">\n              <Label>القراءة الحالية</Label>\n              <Input type="number" min="0" value={currentReading || ""} onChange={(e) => setCurrentReading(Number(e.target.value))} />\n            </div>\n            <div className="space-y-2">\n              <Label>معدل/سعر الوحدة</Label>\n              <Input type="number" min="0" value={ratePerUnit || ""} onChange={(e) => setRatePerUnit(Number(e.target.value))} />\n            </div>\n            <div className="space-y-2">\n              <Label>الاستهلاك: {Math.max(0,currentReading-previousReading)}</Label>\n            </div>\n            <div className="space-y-2">\n              <Label>قيمة الفاتورة
-              <Input type="number" value={amount || ""} onChange={(e) => setAmount(Number(e.target.value))} />
-            </div>
-            <div className="space-y-2">
-              <Label>ملاحظات</Label>
-              <Input value={notes} onChange={(e) => setNotes(e.target.value)} />
-            </div>
-            <div className="sm:col-span-3">
-              <Button className="bg-teal-600 hover:bg-teal-700" onClick={save}>
-                حفظ الفاتورة
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        {state.bills.map((b) => (
-          <Card key={b.id} className="rounded-2xl border-slate-200 shadow-sm">
-            <CardContent className="flex items-center justify-between gap-4 p-5">
-              <div className="flex items-center gap-3">
-                <div
-                  className={`grid h-11 w-11 place-items-center rounded-xl ${
-                    b.utilityType === "كهرباء" ? "bg-yellow-50 text-yellow-700" : "bg-sky-50 text-sky-700"
-                  }`}
-                >
-                  {b.utilityType === "كهرباء" ? <Zap className="h-5 w-5" /> : <Droplets className="h-5 w-5" />}
-                </div>
-                <div>
-                  <p className="font-semibold">
-                    {b.utilityType} — {b.unitLabel}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    شهر {b.billingMonth} • استحقاق {b.dueDate}
-                  </p>
-                </div>
-              </div>
-              <div className="text-left">
-                <p className="font-bold">{fmt(b.totalAmount)}</p>
-                <p className="text-xs text-muted-foreground">متبقٍ {fmt(b.totalAmount - b.paidAmount)}</p>
-                <Badge
-                  className={`mt-1 ${
-                    b.status === "مدفوعة"
-                      ? "bg-emerald-100 text-emerald-800"
-                      : b.status === "مدفوعة جزئيًا"
-                        ? "bg-amber-100 text-amber-800"
-                        : "bg-rose-100 text-rose-800"
-                  }`}
-                >
-                  {b.status}
-                </Badge>
-                {b.unitId && (() => {
-                  const phone = state.units.find((unit) => unit.id === b.unitId)?.tenantPhone ?? "";
-                  const message = `طلب سداد من عمارتنا: فاتورة ${b.utilityType} لشهر ${b.billingMonth}، الإجمالي ${fmt(b.totalAmount)}، المدفوع ${fmt(b.paidAmount)}، المتبقي ${fmt(b.totalAmount-b.paidAmount)}، تاريخ الاستحقاق ${b.dueDate}.`;
-                  const wa = whatsappUrl(phone, message);
-                  const sms = smsUrl(phone, message);
-                  return (wa || sms) ? <div className="mt-2 flex flex-wrap gap-2">
-                    {wa && <a href={wa} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center gap-1 rounded-lg bg-emerald-50 px-2 text-xs font-bold text-emerald-700"><MessageCircle className="h-3.5 w-3.5"/> واتساب</a>}
-                    {sms && <a href={sms} className="inline-flex h-8 items-center gap-1 rounded-lg bg-sky-50 px-2 text-xs font-bold text-sky-700"><MessageSquareText className="h-3.5 w-3.5"/> SMS</a>}
-                  </div> : null;
-                })()}
-                {b.totalAmount - b.paidAmount > 0 && (
-                  <Button size="sm" variant="outline" className="mt-2 w-full" onClick={() => pay(b.id)}>
-                    تسجيل سداد
-                  </Button>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    </div>
-  );
+type Props={state:AppState;setState:React.Dispatch<React.SetStateAction<AppState>>;addPayment:(p:Omit<Payment,"id">)=>void};
+const monthNow=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
+export function UtilitiesView({state,setState,addPayment}:Props){
+ const [open,setOpen]=useState(false),[editId,setEditId]=useState<string|null>(null);
+ const [type,setType]=useState<UtilityType>("كهرباء"),[unitId,setUnitId]=useState("shared"),[month,setMonth]=useState(monthNow()),[dueDate,setDueDate]=useState(monthNow()+"-20"),[amount,setAmount]=useState(0),[notes,setNotes]=useState("");
+ const [previousReading,setPreviousReading]=useState(0),[currentReading,setCurrentReading]=useState(0),[ratePerUnit,setRatePerUnit]=useState(0);
+ const reset=()=>{setOpen(false);setEditId(null);setAmount(0);setNotes("");setPreviousReading(0);setCurrentReading(0);setRatePerUnit(0)};
+ const save=()=>{
+  if(!Number.isFinite(amount)||amount<=0){toast.error("أدخل قيمة فاتورة صحيحة");return}
+  if(previousReading<0||currentReading<previousReading){toast.error("تحقق من قراءات العداد");return}
+  const unit=state.units.find(x=>x.id===unitId),old=state.bills.find(x=>x.id===editId);
+  const item={id:editId??crypto.randomUUID(),utilityType:type,unitId:unit?.id??null,unitLabel:unit?"شقة "+unit.unitNumber:"العمارة",billingMonth:month,dueDate,totalAmount:amount,paidAmount:old?.paidAmount??0,status:billStatus(amount,old?.paidAmount??0),notes,previousReading,currentReading,consumption:currentReading-previousReading,ratePerUnit};
+  setState(s=>({...s,bills:editId?s.bills.map(x=>x.id===editId?item:x):[item,...s.bills]}));toast.success(editId?"تم تعديل الفاتورة":"تمت إضافة الفاتورة");reset();
+ };
+ const edit=(b:AppState["bills"][number])=>{setEditId(b.id);setType(b.utilityType);setUnitId(b.unitId??"shared");setMonth(b.billingMonth);setDueDate(b.dueDate);setAmount(b.totalAmount);setNotes(b.notes);setPreviousReading(b.previousReading??0);setCurrentReading(b.currentReading??0);setRatePerUnit(b.ratePerUnit??0);setOpen(true)};
+ const pay=(id:string)=>{const b=state.bills.find(x=>x.id===id);if(!b)return;const remaining=b.totalAmount-b.paidAmount;if(remaining<=0)return;const paid=b.totalAmount;setState(s=>({...s,bills:s.bills.map(x=>x.id===id?{...x,paidAmount:paid,status:billStatus(x.totalAmount,paid)}:x)}));addPayment({type:b.utilityType==="كهرباء"?"دفع كهرباء":"دفع مياه",amount:remaining,date:new Date().toISOString().slice(0,10),unitLabel:b.unitLabel,personName:"",method:"نقدًا",notes:"سداد فاتورة "+b.utilityType});toast.success("تم تسجيل السداد")};
+ return <div className="space-y-5">
+  <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-2xl font-black">فواتير الكهرباء والمياه</h2><p className="text-sm text-slate-500">القراءات والاستهلاك والفواتير والسداد</p></div><Button onClick={()=>{reset();setOpen(true)}} className="bg-teal-700"><Plus className="ml-2 h-4 w-4"/>إضافة فاتورة</Button></div>
+  {open&&<Card className="rounded-2xl border-teal-200"><CardHeader><CardTitle>{editId?"تعديل فاتورة":"فاتورة جديدة"}</CardTitle></CardHeader><CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+   <div><Label>النوع</Label><Select value={type} onValueChange={v=>setType(v as UtilityType)}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent><SelectItem value="كهرباء">كهرباء</SelectItem><SelectItem value="مياه">مياه</SelectItem></SelectContent></Select></div>
+   <div><Label>الشقة/العمارة</Label><Select value={unitId} onValueChange={setUnitId}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent><SelectItem value="shared">العمارة مشتركة</SelectItem>{state.units.map(x=><SelectItem key={x.id} value={x.id}>شقة {x.unitNumber}</SelectItem>)}</SelectContent></Select></div>
+   <div><Label>الشهر</Label><Input type="month" value={month} onChange={e=>setMonth(e.target.value)}/></div>
+   <div><Label>تاريخ الاستحقاق</Label><Input type="date" value={dueDate} onChange={e=>setDueDate(e.target.value)}/></div>
+   <div><Label>القراءة السابقة</Label><Input type="number" min="0" value={previousReading||""} onChange={e=>setPreviousReading(Number(e.target.value))}/></div>
+   <div><Label>القراءة الحالية</Label><Input type="number" min="0" value={currentReading||""} onChange={e=>setCurrentReading(Number(e.target.value))}/></div>
+   <div><Label>معدل سعر الوحدة</Label><Input type="number" min="0" value={ratePerUnit||""} onChange={e=>setRatePerUnit(Number(e.target.value))}/></div>
+   <div className="rounded-xl bg-teal-50 p-3 text-sm font-bold text-teal-800">معدل الاستهلاك: {Math.max(0,currentReading-previousReading)}</div>
+   <div><Label>إجمالي قيمة الفاتورة</Label><Input type="number" min="1" value={amount||""} onChange={e=>setAmount(Number(e.target.value))}/></div>
+   <div><Label>ملاحظات</Label><Input value={notes} onChange={e=>setNotes(e.target.value)}/></div>
+   <div className="flex items-end gap-2"><Button onClick={save} className="bg-teal-700">حفظ</Button><Button variant="outline" onClick={reset}>إلغاء</Button></div>
+  </CardContent></Card>}
+  <div className="grid gap-3 lg:grid-cols-2">{state.bills.map(b=>{const phone=state.units.find(x=>x.id===b.unitId)?.tenantPhone??"";const template=state.settings?.messageTemplates?.bill??"تذكير فاتورة {type} لشهر {month}: المتبقي {remaining}، الاستحقاق {dueDate}";const msg=template.replaceAll("{name}",state.units.find(x=>x.id===b.unitId)?.tenantName??"").replaceAll("{unit}",b.unitLabel).replaceAll("{month}",b.billingMonth).replaceAll("{type}",b.utilityType).replaceAll("{amount}",fmt(b.totalAmount)).replaceAll("{paid}",fmt(b.paidAmount)).replaceAll("{remaining}",fmt(b.totalAmount-b.paidAmount)).replaceAll("{dueDate}",b.dueDate);const wa=whatsappUrl(phone,msg),sms=smsUrl(phone,msg);return <Card key={b.id} className="rounded-2xl"><CardContent className="space-y-3 p-4"><div className="flex items-start justify-between"><div className="flex items-center gap-2">{b.utilityType==="كهرباء"?<Zap className="text-amber-600"/>:<Droplets className="text-sky-600"/>}<div><p className="font-bold">{b.utilityType} — {b.unitLabel}</p><p className="text-xs text-slate-500">{b.billingMonth} • استحقاق {b.dueDate}</p></div></div><Badge>{b.status}</Badge></div>
+   <div className="grid grid-cols-2 gap-2 text-sm"><p>الإجمالي: <b>{fmt(b.totalAmount)}</b></p><p>المتبقي: <b className="text-rose-700">{fmt(b.totalAmount-b.paidAmount)}</b></p><p>القراءة السابقة: {b.previousReading??"—"}</p><p>القراءة الحالية: {b.currentReading??"—"}</p><p>الاستهلاك: <b>{b.consumption??"—"}</b></p><p>سعر الوحدة: {b.ratePerUnit??"—"}</p></div>
+   <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={()=>edit(b)}>تعديل</Button><Button size="sm" variant="outline" onClick={()=>{if(window.confirm("هل تريد حذف الفاتورة؟"))setState(s=>({...s,bills:s.bills.filter(x=>x.id!==b.id)}))}}>حذف</Button>{b.totalAmount>b.paidAmount&&<Button size="sm" onClick={()=>pay(b.id)} className="bg-teal-700">تسجيل السداد</Button>}{wa&&<a href={wa} target="_blank" rel="noreferrer" className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700"><MessageCircle className="inline h-4 w-4"/> واتساب</a>}{sms&&<a href={sms} className="rounded-lg bg-sky-50 px-3 py-2 text-xs font-bold text-sky-700"><MessageSquareText className="inline h-4 w-4"/> SMS</a>}</div>
+  </CardContent></Card>})}</div>
+ </div>
 }
