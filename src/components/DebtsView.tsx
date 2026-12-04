@@ -110,7 +110,7 @@ export function DebtsView({ state, setState, addPayment }: Props) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif text-2xl font-bold">إدارة الديون</h2>
+          <h2 className="text-2xl font-black tracking-tight text-slate-900">إدارة الديون</h2>
           <p className="text-sm text-muted-foreground">ديون مستقلة عن الإيجارات والفواتير</p>
         </div>
         <div className="flex items-center gap-4">
@@ -118,14 +118,14 @@ export function DebtsView({ state, setState, addPayment }: Props) {
             <p className="text-xs text-rose-700/70">إجمالي المتبقي</p>
             <p className="text-lg font-bold text-rose-700">{fmt(totalRemaining)}</p>
           </div>
-          <Button className="gap-2 bg-teal-600 hover:bg-teal-700" onClick={() => setOpen((v) => !v)}>
+          <Button className="gap-2 bg-teal-700 hover:bg-teal-800" onClick={() => setOpen((v) => !v)}>
             <Plus className="h-4 w-4" /> تسجيل دين
           </Button>
         </div>
       </div>
 
       {open && (
-        <Card className="rounded-2xl border-teal-200 bg-teal-50/40 shadow-sm">
+        <Card className="rounded-3xl border border-teal-100 bg-white shadow-lg shadow-slate-900/5">
           <CardHeader className="flex flex-row items-center justify-between pb-3">
             <CardTitle className="text-lg">{editId ? "تعديل الدين" : "دين جديد"}</CardTitle>
             <Button variant="ghost" size="icon" onClick={() => setOpen(false)}>
@@ -185,7 +185,7 @@ export function DebtsView({ state, setState, addPayment }: Props) {
               <Input value={description} onChange={(e) => setDescription(e.target.value)} />
             </div>
             <div className="sm:col-span-3">
-              <Button className="bg-teal-600 hover:bg-teal-700" onClick={save}>
+              <Button className="bg-teal-700 hover:bg-teal-800" onClick={save}>
                 حفظ الدين
               </Button>
             </div>
@@ -195,7 +195,7 @@ export function DebtsView({ state, setState, addPayment }: Props) {
 
       <div className="grid gap-4 lg:grid-cols-2">
         {state.debts.map((d) => (
-          <Card key={d.id} className="rounded-2xl border-slate-200 shadow-sm">
+          <Card key={d.id} className="rounded-3xl border-0 shadow-sm">
             <CardContent className="space-y-3 p-5">
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
@@ -251,7 +251,7 @@ export function DebtsView({ state, setState, addPayment }: Props) {
                     <Label className="text-xs">مبلغ التسديد</Label>
                     <Input type="number" value={payAmount || ""} onChange={(e) => setPayAmount(Number(e.target.value))} />
                   </div>
-                  <Button className="bg-teal-600 hover:bg-teal-700" onClick={() => settle(d.id)}>
+                  <Button className="bg-teal-700 hover:bg-teal-800" onClick={() => settle(d.id)}>
                     تأكيد
                   </Button>
                   <Button variant="outline" onClick={() => setPayId(null)}>
