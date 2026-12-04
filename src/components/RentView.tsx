@@ -246,7 +246,7 @@ export function RentView({ state, setState, addPayment }: Props) {
               </div>
               <TenantMessageActions
                 phone={state.units.find((unit) => unit.id === r.unitId)?.tenantPhone ?? ""}
-                message={`تذكير من إدارة عمارتنا: استحقاق إيجار ${r.unitLabel} لشهر ${r.rentMonth}. المبلغ: ${fmt(r.amount)}، المحصل: ${fmt(r.paidAmount)}، المتبقي: ${fmt(r.amount-r.paidAmount)}. تاريخ الاستحقاق: ${r.dueDate}.`}
+                message={(state.settings?.messageTemplates?.rent ?? "تذكير إيجار {unit} لشهر {month}: المبلغ {amount}، المدفوع {paid}، المتبقي {remaining}، الاستحقاق {dueDate}.").replaceAll("{name}",r.tenantName).replaceAll("{unit}",r.unitLabel).replaceAll("{month}",r.rentMonth).replaceAll("{amount}",fmt(r.amount)).replaceAll("{paid}",fmt(r.paidAmount)).replaceAll("{remaining}",fmt(r.amount-r.paidAmount)).replaceAll("{dueDate}",r.dueDate)}
               />
               <div className="flex items-center gap-6 text-sm">
                 <div>
