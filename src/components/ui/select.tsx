@@ -1,0 +1,11 @@
+import * as React from "react";
+import * as P from "@radix-ui/react-select";
+import {Check,ChevronDown,ChevronUp} from "lucide-react";
+const Select=P.Root,SelectValue=P.Value,SelectGroup=P.Group;
+const SelectTrigger=React.forwardRef<React.ElementRef<typeof P.Trigger>,React.ComponentPropsWithoutRef<typeof P.Trigger>>(({className="",children,...props},ref)=><P.Trigger ref={ref} className={`flex h-11 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:ring-2 focus:ring-teal-600/20 disabled:cursor-not-allowed disabled:opacity-50 ${className}`} {...props}>{children}<P.Icon asChild><ChevronDown className="h-4 w-4 opacity-50"/></P.Icon></P.Trigger>);
+SelectTrigger.displayName="SelectTrigger";
+const SelectContent=React.forwardRef<React.ElementRef<typeof P.Content>,React.ComponentPropsWithoutRef<typeof P.Content>>(({className="",children,position="popper",...props},ref)=><P.Portal><P.Content ref={ref} position={position} className={`z-50 max-h-80 min-w-[8rem] overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900 shadow-xl ${className}`} {...props}><P.ScrollUpButton className="flex cursor-default items-center justify-center py-1"><ChevronUp className="h-4 w-4"/></P.ScrollUpButton><P.Viewport className="p-1">{children}</P.Viewport><P.ScrollDownButton className="flex cursor-default items-center justify-center py-1"><ChevronDown className="h-4 w-4"/></P.ScrollDownButton></P.Content></P.Portal>);
+SelectContent.displayName="SelectContent";
+const SelectItem=React.forwardRef<React.ElementRef<typeof P.Item>,React.ComponentPropsWithoutRef<typeof P.Item>>(({className="",children,...props},ref)=><P.Item ref={ref} className={`relative flex w-full cursor-default select-none items-center rounded-lg py-2 pl-8 pr-3 text-sm outline-none focus:bg-teal-50 focus:text-teal-900 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 ${className}`} {...props}><span className="absolute left-2 flex h-4 w-4 items-center justify-center"><P.ItemIndicator><Check className="h-4 w-4"/></P.ItemIndicator></span><P.ItemText>{children}</P.ItemText></P.Item>);
+SelectItem.displayName="SelectItem";
+export {Select,SelectGroup,SelectValue,SelectTrigger,SelectContent,SelectItem};

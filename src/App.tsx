@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
+import { AuthGate } from "@/components/AuthGate";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Building2, LayoutDashboard, Wallet, Receipt, HandCoins, ScrollText } from "lucide-react";
+import { Building2, LayoutDashboard, Wallet, Receipt, HandCoins, ScrollText, LogOut } from "lucide-react";
 import { Dashboard } from "@/components/Dashboard";
 import { UnitsView } from "@/components/UnitsView";
 import { RentView } from "@/components/RentView";
@@ -10,31 +11,10 @@ import { UtilitiesView } from "@/components/UtilitiesView";
 import { DebtsView } from "@/components/DebtsView";
 import { PaymentsLog } from "@/components/PaymentsLog";
 import type { AppState, Payment } from "@/types";
-import { seedState } from "@/lib/seed";
 
-const STORAGE_KEY = "emartna.state.v1";
 
-function loadState(): AppState {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw) as AppState;
-  } catch {
-    /* ignore */
-  }
-  return seedState();
-}
-
-export default function App() {
-  const [state, setState] = useState<AppState>(() => loadState());
+function MainApp({ state, setState, lock }: { state: AppState; setState: Dispatch<SetStateAction<AppState>>; lock: () => void }) {
   const [tab, setTab] = useState("dashboard");
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      /* ignore */
-    }
-  }, [state]);
 
   const addPayment = (p: Omit<Payment, "id">) => {
     setState((s) => ({
@@ -157,4 +137,8 @@ export default function App() {
       <Toaster position="top-center" richColors />
     </div>
   );
+}
+
+export default function App() {
+  return <AuthGate>{(props) => <MainApp {...props} />}</AuthGate>;
 }

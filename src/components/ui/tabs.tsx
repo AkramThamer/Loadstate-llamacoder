@@ -1,0 +1,10 @@
+import * as React from "react";
+import * as P from "@radix-ui/react-tabs";
+const Tabs=P.Root;
+const TabsList=React.forwardRef<React.ElementRef<typeof P.List>,React.ComponentPropsWithoutRef<typeof P.List>>(({className="",...props},ref)=><P.List ref={ref} className={`inline-flex items-center justify-center ${className}`} {...props}/>);
+TabsList.displayName="TabsList";
+const TabsTrigger=React.forwardRef<React.ElementRef<typeof P.Trigger>,React.ComponentPropsWithoutRef<typeof P.Trigger>>(({className="",...props},ref)=><P.Trigger ref={ref} className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium outline-none transition-all focus-visible:ring-2 focus-visible:ring-teal-600 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:shadow-sm ${className}`} {...props}/>);
+TabsTrigger.displayName="TabsTrigger";
+const TabsContent=React.forwardRef<React.ElementRef<typeof P.Content>,React.ComponentPropsWithoutRef<typeof P.Content>>(({className="",...props},ref)=><P.Content ref={ref} className={`mt-2 outline-none focus-visible:ring-2 focus-visible:ring-teal-600 ${className}`} {...props}/>);
+TabsContent.displayName="TabsContent";
+export {Tabs,TabsList,TabsTrigger,TabsContent};
