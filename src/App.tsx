@@ -114,6 +114,8 @@ function MainApp({ state, setState, lock, backup }: { state: AppState; setState:
             <TabsTrigger value="log" className="gap-2 rounded-xl data-[state=active]:bg-teal-600 data-[state=active]:text-white">
               <ScrollText className="h-4 w-4" /> سجل المدفوعات
             </TabsTrigger>
+            <TabsTrigger value="reports" className="rounded-xl data-[state=active]:bg-teal-600 data-[state=active]:text-white">التقارير</TabsTrigger>
+            <TabsTrigger value="settings" className="rounded-xl data-[state=active]:bg-teal-600 data-[state=active]:text-white">الإعدادات</TabsTrigger>
           </TabsList>
 
           <TabsContent value="dashboard">
@@ -122,7 +124,7 @@ function MainApp({ state, setState, lock, backup }: { state: AppState; setState:
               alerts={alerts}
               units={state.units}
               onQuick={(t) => {
-                setTab(t);
+                navigate(t);
                 toast("تم فتح القسم المطلوب");
               }}
             />
@@ -139,9 +141,9 @@ function MainApp({ state, setState, lock, backup }: { state: AppState; setState:
           <TabsContent value="debts">
             <DebtsView state={state} setState={setState} addPayment={addPayment} />
           </TabsContent>
-          <TabsContent value="log">
-            <PaymentsLog state={state} />
-          </TabsContent>
+          <TabsContent value="log"><PaymentsLog state={state} /></TabsContent>
+          <TabsContent value="reports"><ReportsView state={state} /></TabsContent>
+          <TabsContent value="settings"><SettingsView state={state} setState={setState} /></TabsContent>
         </Tabs>
       </main>
       <Toaster position="top-center" richColors />
