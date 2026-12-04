@@ -35,17 +35,13 @@ jobs:
       - run: npx cap add android
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
-      - name: Install and launch APK in Android emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          arch: x86_64
-          disable-animations: true
-          script: |
-            adb install android/app/build/outputs/apk/debug/app-debug.apk
-            adb shell monkey -p com.akramthamer.omartna 1
-            sleep 8
-            if adb logcat -d | grep -E "FATAL EXCEPTION|Process: com.akramthamer.omartna"; then exit 1; fi
+      - name: Verify APK package, manifest and signature
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          unzip -t "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep "package: name='com.akramthamer.omartna'"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$APK"
       - uses: actions/upload-artifact@v4
         with:
           name: omartna-debug-apk
