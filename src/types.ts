@@ -44,6 +44,7 @@ export interface UtilityBill {
 export interface Debt {
   id: string;
   personName: string;
+  phone?: string;
   unitLabel: string;
   debtType: string;
   originalAmount: number;
