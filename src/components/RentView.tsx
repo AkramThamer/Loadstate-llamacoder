@@ -138,7 +138,7 @@ export function RentView({ state, setState, addPayment }: Props) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="font-serif text-2xl font-bold">إدارة الإيجارات</h2>
+          <h2 className="text-2xl font-black tracking-tight text-slate-900">إدارة الإيجارات</h2>
           <p className="text-sm text-muted-foreground">تسجيل الاستحقاقات والتحصيل الشهري</p>
         </div>
         <div className="flex flex-wrap items-end gap-3">
@@ -149,14 +149,14 @@ export function RentView({ state, setState, addPayment }: Props) {
           <Button variant="outline" className="gap-2" onClick={generate}>
             <Wand2 className="h-4 w-4" /> إنشاء استحقاقات الشهر
           </Button>
-          <Button className="gap-2 bg-teal-600 hover:bg-teal-700" onClick={() => setCollectOpen((v) => !v)}>
+          <Button className="gap-2 bg-teal-700 hover:bg-teal-800" onClick={() => setCollectOpen((v) => !v)}>
             <Coins className="h-4 w-4" /> تسجيل تحصيل
           </Button>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Card className="rounded-2xl border-slate-200 shadow-sm">
+        <Card className="rounded-3xl border-0 shadow-sm">
           <CardContent className="p-5">
             <p className="text-xs text-muted-foreground">إجمالي المستحق</p>
             <p className="text-2xl font-bold">{fmt(totalDue)}</p>
@@ -177,7 +177,7 @@ export function RentView({ state, setState, addPayment }: Props) {
       </div>
 
       {collectOpen && (
-        <Card className="rounded-2xl border-teal-200 bg-teal-50/40 shadow-sm">
+        <Card className="rounded-3xl border border-teal-100 bg-white shadow-lg shadow-slate-900/5">
           <CardHeader className="pb-3">
             <CardTitle className="text-lg">تسجيل تحصيل إيجار</CardTitle>
           </CardHeader>
@@ -215,7 +215,7 @@ export function RentView({ state, setState, addPayment }: Props) {
               </Select>
             </div>
             <div className="sm:col-span-3">
-              <Button className="bg-teal-600 hover:bg-teal-700" onClick={collect}>
+              <Button className="bg-teal-700 hover:bg-teal-800" onClick={collect}>
                 تأكيد التحصيل
               </Button>
             </div>
@@ -223,7 +223,7 @@ export function RentView({ state, setState, addPayment }: Props) {
         </Card>
       )}
 
-      <Card className="rounded-2xl border-slate-200 shadow-sm">
+      <Card className="rounded-3xl border-0 shadow-sm">
         <CardHeader className="pb-3">
           <CardTitle className="text-lg">استحقاقات {month}</CardTitle>
         </CardHeader>
@@ -236,7 +236,7 @@ export function RentView({ state, setState, addPayment }: Props) {
           {monthRents.map((r) => (
             <div
               key={r.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm"
             >
               <div>
                 <p className="font-semibold">
