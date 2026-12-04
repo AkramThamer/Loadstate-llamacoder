@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { AppState } from "@/types";
 import { toast } from "sonner";
+import { LocalNotifications } from "@capacitor/local-notifications";
 
 type Props = { state: AppState; setState: React.Dispatch<React.SetStateAction<AppState>> };
 const defaults = {
@@ -19,7 +20,7 @@ export function SettingsView({state,setState}:Props) {
  const [enabled,setEnabled]=useState(state.settings?.debtReminderEnabled ?? false);
  const [days,setDays]=useState(state.settings?.debtReminderDays ?? 3);
  const [time,setTime]=useState(state.settings?.debtReminderTime ?? "09:00");
- const save=()=>{setState(s=>({...s,settings:{...s.settings,messageTemplates:templates,debtReminderEnabled:enabled,debtReminderDays:days,debtReminderTime:time}}));toast.success("تم حفظ الإعدادات والقوالب");};
+ const save=async()=>{setState(s=>({...s,settings:{...s.settings,messageTemplates:templates,debtReminderEnabled:enabled,debtReminderDays:days,debtReminderTime:time}}));try{await LocalNotifications.cancel({notifications:[{id:8201}]});if(enabled){let permission=await LocalNotifications.checkPermissions();if(permission.display!=="granted")permission=await LocalNotifications.requestPermissions();if(permission.display!=="granted"){toast.error("لم يتم منح إذن الإشعارات");return;}const [hour,minute]=time.split(":").map(Number);await LocalNotifications.schedule({notifications:[{id:8201,title:"عمارتنا — تذكير الديون",body:"حان وقت مراجعة الديون المستحقة وإرسال المطالبات",schedule:{on:{hour,minute},allowWhileIdle:true},extra:{screen:"debts"}}]});}toast.success(enabled?"تم حفظ الإعدادات وجدولة التذكير اليومي":"تم حفظ الإعدادات وإيقاف التذكير");}catch{toast.error("تعذر جدولة الإشعار على هذا الجهاز");}};
  const fields=[["rent","رسالة الإيجارات"],["bill","رسالة الفواتير"],["payment","رسالة تأكيد السداد"],["debt","رسالة المطالبة بالديون"]] as const;
  return <div className="space-y-5">
   <div><h2 className="text-2xl font-black">الإعدادات</h2><p className="text-sm text-slate-500">تخصيص الرسائل ومواعيد تذكير الديون</p></div>
@@ -28,9 +29,9 @@ export function SettingsView({state,setState}:Props) {
    {fields.map(([key,label])=><div key={key} className="space-y-2"><Label>{label}</Label><textarea className="min-h-24 w-full rounded-xl border border-slate-200 p-3 text-sm" value={templates[key]} onChange={e=>setTemplates(t=>({...t,[key]:e.target.value}))}/></div>)}
   </CardContent></Card>
   <Card className="rounded-2xl"><CardHeader><CardTitle>جدولة المطالبة بالديون</CardTitle></CardHeader><CardContent className="space-y-4">
-   <label className="flex items-center gap-3 text-sm font-semibold"><input type="checkbox" checked={enabled} onChange={e=>setEnabled(e.target.checked)}/> تفعيل تذكير الديون عند فتح التطبيق</label>
+   <label className="flex items-center gap-3 text-sm font-semibold"><input type="checkbox" checked={enabled} onChange={e=>setEnabled(e.target.checked)}/> تفعيل إشعار يومي على الجهاز</label>
    <div className="grid gap-3 sm:grid-cols-2"><div className="space-y-2"><Label>قبل الاستحقاق (أيام)</Label><Input type="number" min="0" max="60" value={days} onChange={e=>setDays(Math.max(0,Number(e.target.value)))}/></div><div className="space-y-2"><Label>وقت التذكير المفضل</Label><Input type="time" value={time} onChange={e=>setTime(e.target.value)}/></div></div>
-   <p className="rounded-xl bg-amber-50 p-3 text-xs leading-6 text-amber-800">ملاحظة: هذا يحفظ سياسة الجدولة داخل التطبيق ويتيح إظهار المطالبات عند تشغيله. الإرسال التلقائي في الخلفية حتى لو كان التطبيق مغلقاً يحتاج خدمة إشعارات/خلفية Android إضافية، ولم يتم تفعيلها بعد.</p>
+   <p className="rounded-xl bg-amber-50 p-3 text-xs leading-6 text-amber-800">ملاحظة: سيظهر إشعار يومي في الوقت المحدد لتذكير المسؤول بمراجعة الديون. الإشعار لا يرسل رسائل WhatsApp أو SMS تلقائياً؛ يلزم فتح التطبيق ثم تأكيد الإرسال من خلال التطبيق المختار.</p>
   </CardContent></Card>
   <Button onClick={save} className="w-full bg-teal-700">حفظ جميع الإعدادات</Button>
  </div>;
