@@ -76,9 +76,13 @@ function MainApp({ state, setState, lock, backup }: { state: AppState; setState:
               <p className="text-xs text-teal-100">إدارة العمارة السكنية — يعمل بدون إنترنت</p>
             </div>
           </div>
-          <div className="hidden text-left sm:block">
-            <p className="text-xs text-teal-100">الشهر الحالي</p>
-            <p className="text-lg font-semibold">{stats.monthKey}</p>
+          <div className="flex items-center gap-2">
+            <button onClick={() => void backup()} className="h-10 rounded-xl border border-white/20 bg-white/10 px-3 text-xs font-bold text-white hover:bg-white/20">نسخة احتياطية</button>
+            <div className="hidden text-left sm:block">
+              <p className="text-xs text-teal-100">الشهر الحالي</p>
+              <p className="text-lg font-semibold">{stats.monthKey}</p>
+            </div>
+            <button onClick={lock} className="h-10 rounded-xl border border-white/20 bg-white/10 px-3 text-xs font-bold text-white hover:bg-white/20">قفل</button>
           </div>
         </div>
       </header>
