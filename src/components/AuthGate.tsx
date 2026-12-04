@@ -17,6 +17,7 @@ type RenderProps = {
   state: AppState;
   setState: Dispatch<SetStateAction<AppState>>;
   lock: () => void;
+  backup: () => Promise<void>;
 };
 
 function toBase64(bytes: Uint8Array): string {
