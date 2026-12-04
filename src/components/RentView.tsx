@@ -77,6 +77,16 @@ export function RentView({ state, setState, addPayment }: Props) {
       return;
     }
 
+    const totalOwed = targets.reduce((sum, record) => sum + (record.amount - record.paidAmount), 0);
+    if (!Number.isFinite(payAmount) || !Number.isInteger(payAmount) || payAmount <= 0) {
+      toast.error("أدخل مبلغاً صحيحاً موجباً");
+      return;
+    }
+    if (payAmount > totalOwed) {
+      toast.error(`المبلغ أكبر من إجمالي المستحق (${totalOwed.toLocaleString("ar")})`);
+      return;
+    }
+
     setState((s) => {
       const next = s.rents.map((r) => ({ ...r }));
       for (const t of targets) {
