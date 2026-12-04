@@ -3,7 +3,7 @@ import { AuthGate } from "@/components/AuthGate";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Building2, LayoutDashboard, Wallet, Receipt, HandCoins, ScrollText, LogOut } from "lucide-react";
+import { Building2, LayoutDashboard, Wallet, Receipt, HandCoins, ScrollText, Settings, ChevronRight } from "lucide-react";
 import { Dashboard } from "@/components/Dashboard";
 import { UnitsView } from "@/components/UnitsView";
 import { RentView } from "@/components/RentView";
@@ -68,88 +68,43 @@ function MainApp({ state, setState, lock, backup, backupToDrive }: { state: AppS
     return list.slice(0, 8);
   }, [state, stats.monthKey]);
 
+  const navItems = [
+    { id: "dashboard", label: "الرئيسية", icon: LayoutDashboard },
+    { id: "units", label: "الشقق", icon: Building2 },
+    { id: "rent", label: "الإيجارات", icon: Wallet },
+    { id: "utilities", label: "الفواتير", icon: Receipt },
+    { id: "debts", label: "الديون", icon: HandCoins },
+    { id: "log", label: "السجل", icon: ScrollText },
+    { id: "reports", label: "التقارير", icon: ScrollText },
+    { id: "settings", label: "الإعدادات", icon: Settings },
+  ];
+  const activeLabel = navItems.find((item) => item.id === tab)?.label ?? "الرئيسية";
   return (
-    <div dir="rtl" className="min-h-screen bg-slate-100 text-slate-900">
-      <header className="bg-gradient-to-l from-teal-800 via-teal-700 to-emerald-600 text-white shadow-lg">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="grid h-11 w-11 place-items-center rounded-2xl bg-white/15 ring-1 ring-white/25">
-              <Building2 className="h-6 w-6" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-black leading-tight">عمارتنا</h1>
-              <p className="text-xs text-teal-100">إدارة العمارة السكنية — يعمل بدون إنترنت</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <button onClick={() => void backup()} className="h-10 rounded-xl border border-white/20 bg-white/10 px-3 text-xs font-bold text-white hover:bg-white/20">نسخة احتياطية</button>
-            <div className="hidden text-left sm:block">
-              <p className="text-xs text-teal-100">الشهر الحالي</p>
-              <p className="text-lg font-semibold">{stats.monthKey}</p>
-            </div>
-            <button onClick={lock} className="h-10 rounded-xl border border-white/20 bg-white/10 px-3 text-xs font-bold text-white hover:bg-white/20">قفل</button>
-          </div>
+    <div dir="rtl" className="min-h-screen bg-[#f5f7f8] pb-24 text-slate-900">
+      <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/95 shadow-sm backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-2xl bg-teal-700 text-white shadow-lg shadow-teal-900/15"><Building2 className="h-6 w-6"/></div><div><h1 className="text-xl font-black tracking-tight text-slate-900">عمارتنا</h1><p className="text-[11px] font-medium text-slate-500">إدارة عقارك ببساطة</p></div></div>
+          <div className="flex items-center gap-2"><span className="hidden rounded-full bg-teal-50 px-3 py-2 text-xs font-bold text-teal-800 sm:inline-flex">{stats.monthKey}</span><button onClick={() => void backup()} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">نسخة احتياطية</button><button onClick={lock} className="rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-white hover:bg-slate-700">قفل</button></div>
         </div>
       </header>
-
-      <main className="mx-auto max-w-6xl px-3 py-4 sm:px-6 sm:py-6">
-        <div className="mb-3 flex items-center justify-between"><button onClick={goBack} className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-teal-800 shadow-sm">← رجوع</button><span className="text-xs text-slate-500">التنقل بين أقسام عمارتنا</span></div>
-        <Tabs value={tab} onValueChange={navigate} className="w-full">
-          <TabsList className="mb-5 flex h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto rounded-2xl bg-white p-1.5 shadow-sm">
-            <TabsTrigger value="dashboard" className="gap-2 rounded-xl data-[state=active]:bg-teal-600 data-[state=active]:text-white">
-              <LayoutDashboard className="h-4 w-4" /> لوحة التحكم
-            </TabsTrigger>
-            <TabsTrigger value="units" className="gap-2 rounded-xl data-[state=active]:bg-teal-600 data-[state=active]:text-white">
-              <Building2 className="h-4 w-4" /> الشقق
-            </TabsTrigger>
-            <TabsTrigger value="rent" className="gap-2 rounded-xl data-[state=active]:bg-teal-600 data-[state=active]:text-white">
-              <Wallet className="h-4 w-4" /> الإيجارات
-            </TabsTrigger>
-            <TabsTrigger value="utilities" className="gap-2 rounded-xl data-[state=active]:bg-teal-600 data-[state=active]:text-white">
-              <Receipt className="h-4 w-4" /> الفواتير
-            </TabsTrigger>
-            <TabsTrigger value="debts" className="gap-2 rounded-xl data-[state=active]:bg-teal-600 data-[state=active]:text-white">
-              <HandCoins className="h-4 w-4" /> الديون
-            </TabsTrigger>
-            <TabsTrigger value="log" className="gap-2 rounded-xl data-[state=active]:bg-teal-600 data-[state=active]:text-white">
-              <ScrollText className="h-4 w-4" /> سجل المدفوعات
-            </TabsTrigger>
-            <TabsTrigger value="reports" className="rounded-xl data-[state=active]:bg-teal-600 data-[state=active]:text-white">التقارير</TabsTrigger>
-            <TabsTrigger value="settings" className="rounded-xl data-[state=active]:bg-teal-600 data-[state=active]:text-white">الإعدادات</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="dashboard">
-            <Dashboard
-              stats={stats}
-              alerts={alerts}
-              units={state.units}
-              onQuick={(t) => {
-                navigate(t);
-                toast("تم فتح القسم المطلوب");
-              }}
-            />
-          </TabsContent>
-          <TabsContent value="units">
-            <UnitsView state={state} setState={setState} />
-          </TabsContent>
-          <TabsContent value="rent">
-            <RentView state={state} setState={setState} addPayment={addPayment} />
-          </TabsContent>
-          <TabsContent value="utilities">
-            <UtilitiesView state={state} setState={setState} addPayment={addPayment} />
-          </TabsContent>
-          <TabsContent value="debts">
-            <DebtsView state={state} setState={setState} addPayment={addPayment} />
-          </TabsContent>
-          <TabsContent value="log"><PaymentsLog state={state} /></TabsContent>
-          <TabsContent value="reports"><ReportsView state={state} /></TabsContent>
-          <TabsContent value="settings"><SettingsView state={state} setState={setState} backupToDrive={backupToDrive} /></TabsContent>
-        </Tabs>
+      <main className="mx-auto max-w-7xl px-3 py-5 sm:px-6 sm:py-7">
+        <div className="mb-5 flex items-center justify-between"><div><p className="text-xs font-bold text-teal-700">مساحة الإدارة</p><h2 className="mt-1 text-2xl font-black text-slate-900">{activeLabel}</h2></div><button onClick={goBack} className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-600 shadow-sm hover:border-teal-300 hover:text-teal-800"><ChevronRight className="h-4 w-4"/>رجوع</button></div>
+        <nav className="mb-6 hidden grid-cols-4 gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm md:grid lg:grid-cols-8">{navItems.map(({id,label,icon:Icon})=><button key={id} onClick={()=>navigate(id)} className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-xs font-bold transition-all ${tab===id?"bg-teal-700 text-white shadow-md":"text-slate-500 hover:bg-slate-50 hover:text-slate-900"}`}><Icon className="h-4 w-4"/>{label}</button>)}</nav>
+        <section className="animate-in fade-in duration-200">
+          {tab==="dashboard"&&<Dashboard stats={stats} alerts={alerts} units={state.units} onQuick={navigate}/>}
+          {tab==="units"&&<UnitsView state={state} setState={setState}/>}
+          {tab==="rent"&&<RentView state={state} setState={setState} addPayment={addPayment}/>}
+          {tab==="utilities"&&<UtilitiesView state={state} setState={setState} addPayment={addPayment}/>}
+          {tab==="debts"&&<DebtsView state={state} setState={setState} addPayment={addPayment}/>}
+          {tab==="log"&&<PaymentsLog state={state}/>}
+          {tab==="reports"&&<ReportsView state={state}/>}
+          {tab==="settings"&&<SettingsView state={state} setState={setState} backupToDrive={backupToDrive}/>}
+        </section>
       </main>
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-1 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 shadow-[0_-8px_30px_rgba(15,23,42,0.08)] backdrop-blur md:hidden"><div className="mx-auto grid max-w-xl grid-cols-5 gap-1">{navItems.filter(item=>["dashboard","units","rent","utilities","debts"].includes(item.id)).map(({id,label,icon:Icon})=><button key={id} onClick={()=>navigate(id)} className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-bold transition-colors ${tab===id?"text-teal-800":"text-slate-400"}`}><span className={`grid h-7 w-10 place-items-center rounded-xl ${tab===id?"bg-teal-50":"bg-transparent"}`}><Icon className="h-5 w-5"/></span>{label}</button>)}</div></nav>
       <Toaster position="top-center" richColors />
     </div>
   );
-}
 
 export default function App() {
   return <AuthGate>{(props) => <MainApp {...props} />}</AuthGate>;
