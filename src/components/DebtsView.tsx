@@ -242,7 +242,7 @@ export function DebtsView({ state, setState, addPayment }: Props) {
                   {sms && <a href={sms} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-sky-50 px-3 text-xs font-bold text-sky-700"><MessageSquareText className="h-4 w-4"/> SMS</a>}
                 </div> : null;
               })()}
-              {payId === d.id ? (
+              <Button size="sm" variant="outline" className="w-full text-rose-700" onClick={() => { if(window.confirm("حذف سجل الدين؟")) setState(s=>({...s,debts:s.debts.filter(x=>x.id!==d.id)})); }}>حذف الدين</Button>\n              {payId === d.id ? (
                 <div className="flex items-end gap-2">
                   <div className="flex-1 space-y-1">
                     <Label className="text-xs">مبلغ التسديد</Label>
