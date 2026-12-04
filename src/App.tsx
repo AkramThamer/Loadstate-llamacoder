@@ -15,7 +15,7 @@ import { ReportsView } from "@/components/ReportsView";
 import type { AppState, Payment } from "@/types";
 
 
-function MainApp({ state, setState, lock, backup }: { state: AppState; setState: Dispatch<SetStateAction<AppState>>; lock: () => void; backup: () => Promise<void> }) {
+function MainApp({ state, setState, lock, backup, backupToDrive }: { state: AppState; setState: Dispatch<SetStateAction<AppState>>; lock: () => void; backup: () => Promise<void>; backupToDrive: (clientId: string) => Promise<void> }) {
   const [tab, setTab] = useState("dashboard");
   const [history, setHistory] = useState<string[]>([]);
   const navigate = (next: string) => { if (next === tab) return; setHistory((items) => [...items, tab]); setTab(next); };
@@ -143,7 +143,7 @@ function MainApp({ state, setState, lock, backup }: { state: AppState; setState:
           </TabsContent>
           <TabsContent value="log"><PaymentsLog state={state} /></TabsContent>
           <TabsContent value="reports"><ReportsView state={state} /></TabsContent>
-          <TabsContent value="settings"><SettingsView state={state} setState={setState} /></TabsContent>
+          <TabsContent value="settings"><SettingsView state={state} setState={setState} backupToDrive={backupToDrive} /></TabsContent>
         </Tabs>
       </main>
       <Toaster position="top-center" richColors />
