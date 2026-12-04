@@ -39,6 +39,24 @@ export interface UtilityBill {
   paidAmount: number;
   status: BillStatus;
   notes: string;
+  previousReading?: number;
+  currentReading?: number;
+  consumption?: number;
+  ratePerUnit?: number;
+}
+
+export interface MessageTemplates {
+  rent: string;
+  bill: string;
+  payment: string;
+  debt: string;
+}
+
+export interface AppSettings {
+  messageTemplates?: MessageTemplates;
+  debtReminderEnabled?: boolean;
+  debtReminderDays?: number;
+  debtReminderTime?: string;
 }
 
 export interface Debt {
@@ -71,6 +89,7 @@ export interface AppState {
   bills: UtilityBill[];
   debts: Debt[];
   payments: Payment[];
+  settings?: AppSettings;
 }
 
 export function rentStatus(amount: number, paid: number): RentStatus {
