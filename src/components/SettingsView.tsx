@@ -24,7 +24,7 @@ export function SettingsView({state,setState}:Props) {
  return <div className="space-y-5">
   <div><h2 className="text-2xl font-black">الإعدادات</h2><p className="text-sm text-slate-500">تخصيص الرسائل ومواعيد تذكير الديون</p></div>
   <Card className="rounded-2xl"><CardHeader><CardTitle>قوالب الرسائل القابلة للتحرير</CardTitle></CardHeader><CardContent className="space-y-4">
-   <p className="text-xs leading-6 text-slate-500">يمكنك كتابة نص الرسالة كما تريد. المتغيرات المتاحة: {name}, {unit}, {month}, {amount}, {paid}, {remaining}, {dueDate}, {type}, {purpose}, {date}.</p>
+   <p className="text-xs leading-6 text-slate-500">يمكنك كتابة نص الرسالة كما تريد. المتغيرات المتاحة: <code>{"{name}"}</code>، <code>{"{unit}"}</code>، <code>{"{month}"}</code>، <code>{"{amount}"}</code>، <code>{"{paid}"}</code>، <code>{"{remaining}"}</code>، <code>{"{dueDate}"}</code>، <code>{"{type}"}</code>، <code>{"{purpose}"}</code>، <code>{"{date}"}</code>.</p>
    {fields.map(([key,label])=><div key={key} className="space-y-2"><Label>{label}</Label><textarea className="min-h-24 w-full rounded-xl border border-slate-200 p-3 text-sm" value={templates[key]} onChange={e=>setTemplates(t=>({...t,[key]:e.target.value}))}/></div>)}
   </CardContent></Card>
   <Card className="rounded-2xl"><CardHeader><CardTitle>جدولة المطالبة بالديون</CardTitle></CardHeader><CardContent className="space-y-4">
