@@ -165,7 +165,14 @@ export function AuthGate({ children }: { children: (props: RenderProps) => React
     }
   };
 
-  if (unlocked && key) return <>{children({ state: unlocked, setState: setUnlocked, lock })}</>;
+  const updateState: Dispatch<SetStateAction<AppState>> = (next) => {
+    setUnlocked((current) => {
+      if (!current) return current;
+      return typeof next === "function" ? next(current) : next;
+    });
+  };
+
+  if (unlocked && key) return <>{children({ state: unlocked, setState: updateState, lock })}</>;
 
   return (
     <main dir="rtl" className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 px-4 py-10">
