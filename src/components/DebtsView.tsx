@@ -13,7 +13,8 @@ import {
 } from "@/components/ui/select";
 import { debtStatus, fmt, type AppState, type Payment } from "@/types";
 import { toast } from "sonner";
-import { Plus, X, HandCoins } from "lucide-react";
+import { Plus, X, HandCoins, MessageCircle, MessageSquareText } from "lucide-react";
+import { whatsappUrl, smsUrl } from "@/lib/messaging";
 
 interface Props {
   state: AppState;
@@ -26,6 +27,7 @@ const DEBT_TYPES = ["دين إيجار سابق", "دين كهرباء", "دين
 export function DebtsView({ state, setState, addPayment }: Props) {
   const [open, setOpen] = useState(false);
   const [person, setPerson] = useState("");
+  const [personPhone, setPersonPhone] = useState("");
   const [unitLabel, setUnitLabel] = useState("—");
   const [debtType, setDebtType] = useState(DEBT_TYPES[0]);
   const [amount, setAmount] = useState(0);
@@ -46,6 +48,7 @@ export function DebtsView({ state, setState, addPayment }: Props) {
         {
           id: crypto.randomUUID(),
           personName: person,
+          phone: personPhone.trim(),
           unitLabel,
           debtType,
           originalAmount: amount,
@@ -60,6 +63,7 @@ export function DebtsView({ state, setState, addPayment }: Props) {
     toast.success("تم تسجيل الدين");
     setOpen(false);
     setPerson("");
+    setPersonPhone("");
     setAmount(0);
     setDescription("");
   };
@@ -130,6 +134,10 @@ export function DebtsView({ state, setState, addPayment }: Props) {
             <div className="space-y-2">
               <Label>اسم الشخص</Label>
               <Input value={person} onChange={(e) => setPerson(e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label>رقم هاتف الشخص</Label>
+              <Input type="tel" dir="ltr" value={personPhone} onChange={(e) => setPersonPhone(e.target.value)} placeholder="9677xxxxxxx" />
             </div>
             <div className="space-y-2">
               <Label>الشقة المرتبطة</Label>
@@ -225,6 +233,15 @@ export function DebtsView({ state, setState, addPayment }: Props) {
                   <p className="font-semibold text-rose-700">{fmt(d.originalAmount - d.paidAmount)}</p>
                 </div>
               </div>
+              {d.originalAmount - d.paidAmount > 0 && (() => {
+                const message = `تذكير من عمارتنا: يوجد ${d.debtType} باسم ${d.personName}، المبلغ الأصلي ${fmt(d.originalAmount)}، المسدد ${fmt(d.paidAmount)}، المتبقي ${fmt(d.originalAmount-d.paidAmount)}، تاريخ الاستحقاق ${d.dueDate}.`;
+                const wa = whatsappUrl(d.phone ?? "", message);
+                const sms = smsUrl(d.phone ?? "", message);
+                return (wa || sms) ? <div className="flex gap-2">
+                  {wa && <a href={wa} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-50 px-3 text-xs font-bold text-emerald-700"><MessageCircle className="h-4 w-4"/> واتساب</a>}
+                  {sms && <a href={sms} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-sky-50 px-3 text-xs font-bold text-sky-700"><MessageSquareText className="h-4 w-4"/> SMS</a>}
+                </div> : null;
+              })()}
               {payId === d.id ? (
                 <div className="flex items-end gap-2">
                   <div className="flex-1 space-y-1">
