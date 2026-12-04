@@ -92,7 +92,8 @@ export function AuthGate({ children }: { children: (props: RenderProps) => React
   const [unlocked, setUnlocked] = useState<AppState | null>(null);
   const [key, setKey] = useState<CryptoKey | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");\n  const backupInput = useRef<HTMLInputElement>(null);
+  const [error, setError] = useState("");
+  const backupInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!unlocked || !key) return;
