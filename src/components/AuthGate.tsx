@@ -5,6 +5,8 @@ import type { AppState } from "@/types";
 const VAULT_KEY = "omartna.secure.v1";
 const PBKDF2_ITERATIONS = 310_000;
 
+declare global { interface Window { google?: { accounts: { oauth2: { initTokenClient: (config: { client_id: string; scope: string; callback: (response: { access_token?: string; error?: string }) => void }) => { requestAccessToken: () => void } } } } } }
+
 type VaultRecord = {
   version: 1;
   username: string;
@@ -18,6 +20,7 @@ type RenderProps = {
   setState: Dispatch<SetStateAction<AppState>>;
   lock: () => void;
   backup: () => Promise<void>;
+  backupToDrive: (clientId: string) => Promise<void>;
 };
 
 function toBase64(bytes: Uint8Array): string {
@@ -130,6 +133,32 @@ export function AuthGate({ children }: { children: (props: RenderProps) => React
     URL.revokeObjectURL(url);
   };
 
+  const backupToDrive = async (clientId: string) => {
+    if (!unlocked || !key) throw new Error("افتح الخزنة أولاً");
+    if (!clientId.trim()) throw new Error("أدخل Google OAuth Client ID");
+    if (!window.google?.accounts?.oauth2) throw new Error("تعذر تحميل خدمة تسجيل الدخول إلى Google");
+    const token = await new Promise<string>((resolve, reject) => {
+      const client = window.google!.accounts.oauth2.initTokenClient({
+        client_id: clientId.trim(),
+        scope: "https://www.googleapis.com/auth/drive.file",
+        callback: (response) => response.access_token ? resolve(response.access_token) : reject(new Error(response.error || "تعذر الحصول على إذن Google Drive")),
+      });
+      client.requestAccessToken();
+    });
+    const current = readVault();
+    if (!current) throw new Error("الخزنة غير متاحة");
+    const encrypted = await encryptState(unlocked, key);
+    const payload = { format: "omartna-encrypted-backup", version: 1, exportedAt: new Date().toISOString(), vault: { ...current, ...encrypted } };
+    const boundary = "omartna_" + crypto.randomUUID().replace(/-/g, "");
+    const body = new Blob([
+      "--" + boundary + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + JSON.stringify({ name: "omartna-backup-" + new Date().toISOString().slice(0,10) + ".json", mimeType: "application/json" }) + "\r\n",
+      "--" + boundary + "\r\nContent-Type: application/json\r\n\r\n" + JSON.stringify(payload) + "\r\n",
+      "--" + boundary + "--",
+    ], { type: "multipart/related; boundary=" + boundary });
+    const response = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name", { method: "POST", headers: { Authorization: "Bearer " + token }, body });
+    if (!response.ok) throw new Error("فشل رفع النسخة إلى Google Drive: " + response.status);
+  };
+
   const restoreBackup = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -224,7 +253,7 @@ export function AuthGate({ children }: { children: (props: RenderProps) => React
     });
   };
 
-  if (unlocked && key) return <>{children({ state: unlocked, setState: updateState, lock, backup })}</>;
+  if (unlocked && key) return <>{children({ state: unlocked, setState: updateState, lock, backup, backupToDrive })}</>;
 
   return (
     <main dir="rtl" className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 px-4 py-10">
