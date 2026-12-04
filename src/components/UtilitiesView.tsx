@@ -13,7 +13,8 @@ import {
 } from "@/components/ui/select";
 import { billStatus, fmt, type AppState, type Payment, type UtilityType } from "@/types";
 import { toast } from "sonner";
-import { Plus, X, Zap, Droplets } from "lucide-react";
+import { Plus, X, Zap, Droplets, MessageCircle, MessageSquareText } from "lucide-react";
+import { whatsappUrl, smsUrl } from "@/lib/messaging";
 
 interface Props {
   state: AppState;
@@ -202,6 +203,16 @@ export function UtilitiesView({ state, setState, addPayment }: Props) {
                 >
                   {b.status}
                 </Badge>
+                {b.unitId && (() => {
+                  const phone = state.units.find((unit) => unit.id === b.unitId)?.tenantPhone ?? "";
+                  const message = `طلب سداد من عمارتنا: فاتورة ${b.utilityType} لشهر ${b.billingMonth}، الإجمالي ${fmt(b.totalAmount)}، المدفوع ${fmt(b.paidAmount)}، المتبقي ${fmt(b.totalAmount-b.paidAmount)}، تاريخ الاستحقاق ${b.dueDate}.`;
+                  const wa = whatsappUrl(phone, message);
+                  const sms = smsUrl(phone, message);
+                  return (wa || sms) ? <div className="mt-2 flex flex-wrap gap-2">
+                    {wa && <a href={wa} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center gap-1 rounded-lg bg-emerald-50 px-2 text-xs font-bold text-emerald-700"><MessageCircle className="h-3.5 w-3.5"/> واتساب</a>}
+                    {sms && <a href={sms} className="inline-flex h-8 items-center gap-1 rounded-lg bg-sky-50 px-2 text-xs font-bold text-sky-700"><MessageSquareText className="h-3.5 w-3.5"/> SMS</a>}
+                  </div> : null;
+                })()}
                 {b.totalAmount - b.paidAmount > 0 && (
                   <Button size="sm" variant="outline" className="mt-2 w-full" onClick={() => pay(b.id)}>
                     تسجيل سداد
